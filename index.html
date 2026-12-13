@@ -454,12 +454,13 @@
 
     .song-bank-controls {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
     }
 
     .song-bank-controls input {
-      flex: 1;
+      flex: 1 1 180px;
       background: #fffdf8;
       border: 2.5px solid var(--ink-brown);
       color: var(--ink-brown);
@@ -471,10 +472,23 @@
       -webkit-user-select: text;
     }
 
-    .song-bank-controls input:focus {
+    .song-bank-controls input:focus,
+    .song-bank-controls select:focus {
       outline: none;
       border-color: var(--rust-orange);
       background: #fff;
+    }
+
+    .song-bank-controls select {
+      background: #fffdf8;
+      border: 2.5px solid var(--ink-brown);
+      color: var(--ink-brown);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .song-bank-controls button {
@@ -504,6 +518,38 @@
 
     .song-bank-item:last-child {
       border-bottom: none;
+    }
+
+    .song-bank-item-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .weight-badge {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink-brown);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .weight-badge.w-3 {
+      background: var(--mustard-gold);
+      color: var(--ink-brown);
+    }
+
+    .weight-badge.w-2 {
+      background: var(--teal-groove);
+      color: #fff8eb;
+    }
+
+    .weight-badge.w-1 {
+      background: var(--poster-paper);
+      color: var(--ink-brown);
     }
 
     .song-bank-item button {
@@ -551,16 +597,16 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Bingo Celebration Modal */
+    /* Bingo Celebration Modal (400px from top) */
     .modal-overlay {
       position: fixed;
       inset: 0;
       background: rgba(18, 10, 6, 0.78);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       z-index: 200;
-      padding: 16px;
+      padding: 400px 16px 16px;
     }
     .modal-overlay.show {
       display: flex;
@@ -592,12 +638,12 @@
       font-size: 0.95rem;
     }
 
-    /* Confetti Canvas */
+    /* Fireworks Canvas on top of BINGO! modal */
     #confetti-canvas {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 180;
+      z-index: 250;
     }
 
     footer {
@@ -670,14 +716,19 @@
       <span>🎸 Song Bank</span>
       <span style="font-size:0.8rem; color:var(--teal-groove);"><span id="songCount">0</span> songs</span>
     </h2>
-    <p class="add-hint">Anyone can add songs on this device. New songs stay in your browser and are used the next time you generate a card.</p>
+    <p class="add-hint">Anyone can add songs on this device with a 1–3 draw weight (3× Core, 2× Regular, 1× Sit-in). New songs stay in your browser and are used the next time you generate a card.</p>
     <div class="song-bank-controls">
       <input type="text" id="newSongInput" placeholder="Type a song title and tap +" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="words" />
+      <select id="newSongWeight" aria-label="Song weight">
+        <option value="1">1× (Sit-in)</option>
+        <option value="2" selected>2× (Regular)</option>
+        <option value="3">3× (Core)</option>
+      </select>
       <button class="btn-primary" id="addSongBtn" type="button" title="Add song to the bank">+</button>
     </div>
     <div class="song-bank-list" id="songList"></div>
     <div class="bank-meta">
-      <span>***</span>
+      <span>Weights: 3× Core · 2× Regular · 1× Sit-in</span>
       <button class="btn-ghost" id="resetBankBtn" type="button" style="font-size:0.74rem; padding:5px 9px;">Reset to original list</button>
     </div>
   </div>
@@ -693,7 +744,7 @@
     <div class="modal-box">
       <h2>🎉 BINGO! 🎉</h2>
       <p>You got five in a row. Put it on the list!</p>
-      <button class="btn-success" id="closeBingoBtn" type="button" style="width:100%;">Keep Playing</button>
+      <button class="btn-success" id="closeBingoBtn" type="button" style="width:100%;">Enjoy the Show</button>
     </div>
   </div>
 
@@ -701,23 +752,102 @@
     (function () {
       "use strict";
 
-      var FALLBACK_SONGS = [
-        "The Breeze","Mustang Sally","Honky Tonk Women","Ain't No Sunshine","Low Rider",
-        "Love Her with a Feeling","Baby Wrote Me a Letter","Statesboro Blues","Pride and Joy",
-        "Steamroller","Lowdown","Red House","Miss You","Who Do You Love","Messin' with the Kid",
-        "Take Me to the River","Polk Salad Annie","I Got a Woman","Shake, Rattle and Roll",
-        "Congo Square","The Thrill Is Gone","You Need a Man","Can't You See","Angel from Montgomery",
-        "Givin' It Up for Your Love","634-5789","Leap of Faith","Brown Sugar","Crazy Mama",
-        "Young Blood","Dead Flowers","(I Can't Get No) Satisfaction","For What It's Worth",
-        "Unchain My Heart","Heard It Through the Grapevine","Kansas City","Walkin' the Dog",
-        "Walkin' Blues","Southbound Train","Clyde","One Way Out","Before You Accuse Me","Why Me",
-        "Jumpin' Jack Flash","Dixie Chicken","The Future's So Bright","Satisfied",
-        "She Loves My Automobile","Mojo Workin'","Pink Cadillac","Use me up","I Hear You Knockin","Sweet Home Chicago",
-        "Random Delyn Song","The Weight","Cover of the Rolling Stone","Why You Been Gone So Long","Shaky Ground",
-        "Nutbush City Limit","Hound Dog"
+      // Songs weighted 1–3 (3 = core staples, 2 = regular rotation, 1 = sit-in / rare)
+      var DEFAULT_SONGS = [
+        { title: 'The Breeze', weight: 3 },
+        { title: 'Mustang Sally', weight: 1 },
+        { title: 'Honky Tonk Woman', weight: 2 },
+        { title: "Ain't No Sunshine", weight: 2 },
+        { title: 'Low Rider', weight: 2 },
+        { title: 'Love Her with a Feeling', weight: 3 },
+        { title: 'Baby Wrote Me a Letter', weight: 1 },
+        { title: 'Statesboro Blues', weight: 3 },
+        { title: 'Pride and Joy', weight: 3 },
+        { title: 'Steamroller', weight: 1 },
+        { title: 'Lowdown', weight: 1 },
+        { title: 'Red House', weight: 1 },
+        { title: 'Miss You', weight: 1 },
+        { title: 'Who Do You Love', weight: 1 },
+        { title: "Messin' with the Kid", weight: 2 },
+        { title: 'Take Me to the River', weight: 1 },
+        { title: 'Polk Salad Annie', weight: 2 },
+        { title: 'I Got a Woman', weight: 1 },
+        { title: 'Shake, Rattle and Roll', weight: 2 },
+        { title: 'Congo Square', weight: 3 },
+        { title: 'The Thrill Is Gone', weight: 2 },
+        { title: 'You Need a Man', weight: 1 },
+        { title: "Can't You See", weight: 1 },
+        { title: 'Angel from Montgomery', weight: 1 },
+        { title: "Givin' It Up for Your Love", weight: 3 },
+        { title: '634-5789', weight: 1 },
+        { title: 'Leap of Faith', weight: 1 },
+        { title: 'Brown Sugar', weight: 1 },
+        { title: 'Crazy Mama', weight: 3 },
+        { title: 'Young Blood', weight: 3 },
+        { title: 'Dead Flowers', weight: 2 },
+        { title: 'Use Me Up', weight: 3 },
+        { title: 'Satisfaction', weight: 1 },
+        { title: "For What It's Worth", weight: 1 },
+        { title: 'Unchain My Heart', weight: 1 },
+        { title: 'Heard It Through the Grapevine', weight: 1 },
+        { title: 'Kansas City', weight: 1 },
+        { title: "Walkin' the Dog", weight: 1 },
+        { title: "Walkin' Blues", weight: 2 },
+        { title: 'Southbound Train', weight: 2 },
+        { title: 'Clyde', weight: 3 },
+        { title: 'One Way Out', weight: 3 },
+        { title: 'Before You Accuse Me', weight: 2 },
+        { title: 'Why Me', weight: 2 },
+        { title: "Jumpin' Jack Flash", weight: 1 },
+        { title: 'Dixie Chicken', weight: 1 },
+        { title: 'Future So Bright', weight: 2 },
+        { title: 'Satisfied', weight: 1 },
+        { title: 'She Loves My Automobile', weight: 2 },
+        { title: "Mojo Workin'", weight: 2 },
+        { title: 'Pink Cadillac', weight: 2 },
+        { title: "I Hear You Knockin'", weight: 2 },
+        { title: 'Sweet Home Chicago', weight: 3 },
+        { title: 'Dead Skunk in the Middle of the Road', weight: 1 },
+        { title: 'Why You Been Gone So Long', weight: 1 },
+        { title: 'The Weight (Take a Load Off, Fanny)', weight: 1 },
+        { title: 'Cover of the Rolling Stone', weight: 2 },
+        { title: 'Shaky Ground', weight: 3 },
+        { title: 'Witchy Woman', weight: 1 },
+        { title: 'Nutbush City Limit', weight: 1 },
+        { title: 'Hound Dog', weight: 1 },
+        { title: 'Put Your Foot on the Rock', weight: 1 },
+        { title: "Jump, Jive an' Wail", weight: 2 },
+        { title: "Don't Change Horses in the Middle of the Stream", weight: 1 },
+        { title: 'Long Cool Woman', weight: 3 },
+        { title: 'Old Weakness', weight: 1 },
+        { title: 'Used to Love Her', weight: 1 },
+        { title: 'Keep Your Hands to Yourself', weight: 2 },
+        { title: 'After Midnight', weight: 2 },
+        { title: 'Bang a Gong', weight: 1 },
+        { title: 'Low Rider', weight: 2 },
+        { title: 'All Along the Watchtower', weight: 2 },
+        { title: 'Keep Your Hands to Yourself', weight: 1 },
+        { title: 'Dock of the Bay', weight: 1 },
+        { title: 'Gimme One Reason', weight: 1 },
+        { title: 'Gimme Shelter', weight: 2 },
+        { title: 'Before You Accuse Me', weight: 2 },
+        { title: 'Random Alan Song', weight: 2 },
+        { title: 'Random Duane Song', weight: 2 },
+        { title: 'The Wanderer', weight: 1 },
+        { title: 'Hey Joe', weight: 1 },
+        { title: "Can't You See", weight: 1 },
+        { title: 'Some Kind of Wonderful', weight: 1 },
+        { title: 'Superstitious', weight: 1 },
+        { title: 'Never Been to Spain', weight: 1 },
+        { title: 'Born Under a Bad Moon', weight: 1 },
+        { title: 'Give It Away', weight: 1 },
+        { title: 'Spanish Moon', weight: 1 },
+        { title: "Let's Straighten It Out", weight: 1 },
+        { title: "Knockin' on Heaven's Door", weight: 1 },
+        { title: 'Will the Circle Be Unbroken?', weight: 3 },
+        { title: 'Random Delyn Song', weight: 3 }
       ];
 
-      var defaultSongsCache = FALLBACK_SONGS.slice();
       var songBank = [];
       var currentCard = [];
       var marked = [];
@@ -726,7 +856,34 @@
       var savedCards = [];
       var soundEnabled = true;
       var hasCelebrated = false;
-      var STORAGE_KEY = "jamBandBingo_poster_v1";
+      var STORAGE_KEY = "jamBandBingo_poster_v4";
+
+      function getSongTitle(entry) {
+        if (typeof entry === "string") return entry;
+        if (entry && typeof entry.title === "string") return entry.title;
+        return String(entry || "");
+      }
+
+      function getSongWeight(entry) {
+        if (entry && typeof entry.weight === "number" && !isNaN(entry.weight)) {
+          return Math.min(3, Math.max(1, Math.round(entry.weight)));
+        }
+        return 1;
+      }
+
+      function normalizeBank(rawBank) {
+        if (!Array.isArray(rawBank) || !rawBank.length) {
+          return DEFAULT_SONGS.slice();
+        }
+        return rawBank.map(function (item) {
+          return {
+            title: getSongTitle(item),
+            weight: getSongWeight(item)
+          };
+        }).filter(function (item) {
+          return item.title.trim().length > 0;
+        });
+      }
 
       function toast(msg, ms) {
         ms = ms || 2200;
@@ -736,13 +893,34 @@
         setTimeout(function () { el.classList.remove("show"); }, ms);
       }
 
-      function shuffle(arr) {
-        var a = arr.slice();
-        for (var i = a.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var t = a[i]; a[i] = a[j]; a[j] = t;
+      function pickWeightedUnique(pool, count) {
+        var remaining = normalizeBank(pool);
+        var selected = [];
+        var picksToMake = Math.min(count, remaining.length);
+
+        for (var n = 0; n < picksToMake; n++) {
+          var totalWeight = 0;
+          for (var i = 0; i < remaining.length; i++) {
+            totalWeight += remaining[i].weight;
+          }
+
+          var roll = Math.random() * totalWeight;
+          var cumulative = 0;
+          var chosenIndex = remaining.length - 1;
+
+          for (var j = 0; j < remaining.length; j++) {
+            cumulative += remaining[j].weight;
+            if (roll < cumulative) {
+              chosenIndex = j;
+              break;
+            }
+          }
+
+          selected.push(remaining[chosenIndex].title);
+          remaining.splice(chosenIndex, 1);
         }
-        return a;
+
+        return selected;
       }
 
       function escapeHtml(s) {
@@ -772,7 +950,7 @@
           var raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return false;
           var data = JSON.parse(raw);
-          songBank = (data.songBank && data.songBank.length) ? data.songBank : [];
+          songBank = normalizeBank(data.songBank);
           currentCard = data.currentCard || [];
           marked = data.marked || [];
           rotations = data.rotations || [];
@@ -835,52 +1013,128 @@
         });
       }
 
-      // Offline Confetti Celebration
+      // 30-Second Fireworks Celebration Engine
+      var fireworksAnimId = null;
       function launchConfetti() {
         var canvas = document.getElementById("confetti-canvas");
         var ctx = canvas.getContext("2d");
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        var colors = ["#c84b26", "#d99b26", "#246a73", "#5c2d6e", "#f5ebd6"];
-        var pieces = [];
-        for (var i = 0; i < 95; i++) {
-          pieces.push({
-            x: Math.random() * canvas.width,
-            y: -20 - Math.random() * 120,
-            w: 7 + Math.random() * 6,
-            h: 10 + Math.random() * 6,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            vy: 2.5 + Math.random() * 4,
-            vx: (Math.random() - 0.5) * 3,
-            rot: Math.random() * 360,
-            vrot: (Math.random() - 0.5) * 8
-          });
+        if (fireworksAnimId) {
+          cancelAnimationFrame(fireworksAnimId);
+          fireworksAnimId = null;
         }
 
-        var frames = 0;
-        function frame() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          for (var i = 0; i < pieces.length; i++) {
-            var p = pieces[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.rot += p.vrot;
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate((p.rot * Math.PI) / 180);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-            ctx.restore();
+        var fireworks = [];
+        var particles = [];
+        var colors = ["#c84b26", "#d99b26", "#246a73", "#5c2d6e", "#ffe082", "#ff5722", "#00bcd4"];
+
+        var startTime = Date.now();
+        var duration = 30000;
+
+        function Firework() {
+          this.x = Math.random() * canvas.width;
+          this.y = canvas.height;
+          this.targetY = canvas.height * 0.1 + Math.random() * (canvas.height * 0.4);
+          this.speed = 7 + Math.random() * 4;
+          this.angle = (Math.random() - 0.5) * 0.3;
+          this.color = colors[Math.floor(Math.random() * colors.length)];
+          this.exploded = false;
+        }
+
+        Firework.prototype.update = function () {
+          this.y -= this.speed;
+          this.x += this.angle;
+          if (this.y <= this.targetY) {
+            this.exploded = true;
+            createParticles(this.x, this.y, this.color);
           }
-          frames++;
-          if (frames < 140) {
-            requestAnimationFrame(frame);
-          } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+
+        Firework.prototype.draw = function () {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+        };
+
+        function Particle(x, y, color) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          var angle = Math.random() * Math.PI * 2;
+          var speed = 1 + Math.random() * 7;
+          this.vx = Math.cos(angle) * speed;
+          this.vy = Math.sin(angle) * speed;
+          this.alpha = 1;
+          this.decay = 0.008 + Math.random() * 0.012;
+        }
+
+        Particle.prototype.update = function () {
+          this.vx *= 0.96;
+          this.vy *= 0.96;
+          this.vy += 0.12;
+          this.x += this.vx;
+          this.y += this.vy;
+          this.alpha -= this.decay;
+        };
+
+        Particle.prototype.draw = function () {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, this.alpha);
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        function createParticles(x, y, color) {
+          var count = 50 + Math.floor(Math.random() * 30);
+          for (var i = 0; i < count; i++) {
+            particles.push(new Particle(x, y, color));
           }
         }
-        requestAnimationFrame(frame);
+
+        for (var i = 0; i < 3; i++) {
+          fireworks.push(new Firework());
+        }
+
+        function frame() {
+          var elapsed = Date.now() - startTime;
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          if (elapsed < duration - 2000 && Math.random() < 0.08) {
+            fireworks.push(new Firework());
+          }
+
+          for (var f = fireworks.length - 1; f >= 0; f--) {
+            fireworks[f].update();
+            fireworks[f].draw();
+            if (fireworks[f].exploded) {
+              fireworks.splice(f, 1);
+            }
+          }
+
+          for (var p = particles.length - 1; p >= 0; p--) {
+            particles[p].update();
+            particles[p].draw();
+            if (particles[p].alpha <= 0) {
+              particles.splice(p, 1);
+            }
+          }
+
+          if (elapsed < duration || particles.length > 0 || fireworks.length > 0) {
+            fireworksAnimId = requestAnimationFrame(frame);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            fireworksAnimId = null;
+          }
+        }
+
+        fireworksAnimId = requestAnimationFrame(frame);
       }
 
       function createPickSVG() {
@@ -897,12 +1151,21 @@
       function renderSongList() {
         var list = document.getElementById("songList");
         list.innerHTML = "";
-        var sorted = songBank.slice().sort(function (a, b) { return a.localeCompare(b); });
+        var sorted = songBank.slice().sort(function (a, b) {
+          return getSongTitle(a).localeCompare(getSongTitle(b));
+        });
         for (var i = 0; i < sorted.length; i++) {
-          (function (song) {
+          (function (entry) {
+            var song = getSongTitle(entry);
+            var weight = getSongWeight(entry);
             var div = document.createElement("div");
             div.className = "song-bank-item";
-            div.innerHTML = "<span>" + escapeHtml(song) + "</span><button type=\"button\" title=\"Remove\">✕</button>";
+            div.innerHTML =
+              '<div class="song-bank-item-left">' +
+                '<span>' + escapeHtml(song) + '</span>' +
+                '<span class="weight-badge w-' + weight + '">' + weight + '×</span>' +
+              '</div>' +
+              '<button type="button" title="Remove">✕</button>';
             div.querySelector("button").addEventListener("click", function () { removeSong(song); });
             list.appendChild(div);
           })(sorted[i]);
@@ -912,6 +1175,7 @@
 
       function addSong() {
         var input = document.getElementById("newSongInput");
+        var weightEl = document.getElementById("newSongWeight");
         var val = (input.value || "").trim();
         if (!val) {
           toast("Type a song title first");
@@ -920,16 +1184,17 @@
         }
         var lower = val.toLowerCase();
         for (var i = 0; i < songBank.length; i++) {
-          if (songBank[i].toLowerCase() === lower) {
+          if (getSongTitle(songBank[i]).toLowerCase() === lower) {
             toast("Already on the list!");
             return;
           }
         }
-        songBank.push(val);
+        var weightVal = weightEl ? getSongWeight({ weight: Number(weightEl.value) }) : 2;
+        songBank.push({ title: val, weight: weightVal });
         input.value = "";
         renderSongList();
         saveState();
-        toast("Put on the list: " + val);
+        toast("Put on the list (" + weightVal + "×): " + val);
         input.blur();
       }
 
@@ -938,15 +1203,15 @@
           toast("Need at least 24 songs in the bank");
           return;
         }
-        songBank = songBank.filter(function (s) { return s !== song; });
+        songBank = songBank.filter(function (s) { return getSongTitle(s) !== song; });
         renderSongList();
         saveState();
         toast("Song removed");
       }
 
       function resetBank() {
-        if (!window.confirm("Reset song bank to the original songs from songs.json? Your added songs will be removed.")) return;
-        songBank = defaultSongsCache.slice();
+        if (!window.confirm("Reset song bank to the original weighted songs? Your added songs will be removed.")) return;
+        songBank = DEFAULT_SONGS.slice();
         renderSongList();
         saveState();
         toast("Song bank reset");
@@ -958,7 +1223,7 @@
           toast("Need at least 24 songs in the bank");
           return;
         }
-        var picks = shuffle(songBank).slice(0, 24);
+        var picks = pickWeightedUnique(songBank, 24);
         currentCard = [];
         marked = [];
         rotations = [];
@@ -982,7 +1247,7 @@
         evaluateBingo(false);
         renderCard();
         saveState();
-        if (!silent) toast("New random card dealt!");
+        if (!silent) toast("New weighted card dealt!");
       }
 
       function evaluateBingo(triggerCelebration) {
@@ -1242,27 +1507,10 @@
         }
       }
 
-      async function init() {
-        var hasStored = loadState();
-
-        // Fetch external songs.json if songBank isn't already stored/loaded locally
-        try {
-          var response = await fetch('songs.json');
-          if (response.ok) {
-            var fetchedSongs = await response.json();
-            if (Array.isArray(fetchedSongs) && fetchedSongs.length > 0) {
-              defaultSongsCache = fetchedSongs;
-              if (!hasStored || !songBank.length) {
-                songBank = defaultSongsCache.slice();
-              }
-            }
-          }
-        } catch (err) {
-          console.warn("Could not fetch songs.json, utilizing fallback songs.");
-        }
-
+      function init() {
+        loadState();
         if (!songBank.length) {
-          songBank = defaultSongsCache.slice();
+          songBank = DEFAULT_SONGS.slice();
         }
 
         document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";

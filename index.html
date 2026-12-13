@@ -717,7 +717,7 @@
 
     <!-- BAND ARTWORK BELOW CARD -->
     <div class="band-photo-wrap">
-      <img src="DaJamBand_Abbey.jpg" class="band-photo" />
+      <img src="DaJamBand_Abbey.jpg" alt="Da Jam Band crossing Abbey Road" class="band-photo" />
     </div>
 
     <!-- SHARE BAR -->
@@ -880,7 +880,7 @@
       var savedCards = [];
       var soundEnabled = true;
       var hasCelebrated = false;
-      var STORAGE_KEY = "jamBandBingo_poster_v4";
+      var STORAGE_KEY = "jamBandBingo_poster_v5";
 
       function getSongTitle(entry) {
         if (typeof entry === "string") return entry;
@@ -897,16 +897,26 @@
 
       function normalizeBank(rawBank) {
         if (!Array.isArray(rawBank) || !rawBank.length) {
-          return DEFAULT_SONGS.slice();
+          rawBank = DEFAULT_SONGS.slice();
         }
-        return rawBank.map(function (item) {
-          return {
-            title: getSongTitle(item),
-            weight: getSongWeight(item)
-          };
-        }).filter(function (item) {
-          return item.title.trim().length > 0;
-        });
+        var seen = {};
+        var deduped = [];
+        for (var i = 0; i < rawBank.length; i++) {
+          var title = getSongTitle(rawBank[i]).trim();
+          if (!title) continue;
+          var key = title.toLowerCase();
+          var weight = getSongWeight(rawBank[i]);
+          if (seen[key]) {
+            if (weight > seen[key].weight) {
+              seen[key].weight = weight;
+            }
+          } else {
+            var entry = { title: title, weight: weight };
+            seen[key] = entry;
+            deduped.push(entry);
+          }
+        }
+        return deduped.length ? deduped : normalizeBank(DEFAULT_SONGS);
       }
 
       function toast(msg, ms) {
@@ -940,8 +950,12 @@
             }
           }
 
-          selected.push(remaining[chosenIndex].title);
-          remaining.splice(chosenIndex, 1);
+          var pickedTitle = remaining[chosenIndex].title;
+          var pickedKey = pickedTitle.toLowerCase();
+          selected.push(pickedTitle);
+          remaining = remaining.filter(function (item) {
+            return item.title.toLowerCase() !== pickedKey;
+          });
         }
 
         return selected;

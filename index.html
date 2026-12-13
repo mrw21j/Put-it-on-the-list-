@@ -11,6 +11,7 @@
   <meta property="og:description" content="Play Jam Band Bingo with classic covers and jam standards. Generate a card and get five in a row. Put it on the list!" />
   <meta property="og:url" content="https://playful-rugelach-35b4ae.netlify.app/" />
   <meta property="og:site_name" content="Jam Band Bingo" />
+  <meta property="og:image" content="https://mrw21j.github.io/Put-it-on-the-list-/DaJamBand_Abbey.jpg" />
   <meta name="description" content="Play Jam Band Bingo. Generate a card and get five in a row." />
   <meta name="theme-color" content="#2b1810" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -646,6 +647,25 @@
       z-index: 250;
     }
 
+
+    /* Band Artwork Below Card */
+    .band-photo-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed rgba(43, 24, 16, 0.35);
+      text-align: center;
+    }
+
+    .band-photo {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 3px solid var(--ink-brown);
+      box-shadow: 3px 3px 0 rgba(43, 24, 16, 0.35);
+    }
+
     footer {
       text-align: center;
       font-size: 0.76rem;
@@ -693,6 +713,11 @@
     <div class="bingo-banner" id="bingoBanner">
       <h2>🎉 BINGO! PUT IT ON THE LIST! 🎉</h2>
       <p>You got five in a row! Hit "New Card" for the next set.</p>
+    </div>
+
+    <!-- BAND ARTWORK BELOW CARD -->
+    <div class="band-photo-wrap">
+      <img src="DaJamBand_Abbey.jpg" alt="Da Jam Band crossing Abbey Road" class="band-photo" />
     </div>
 
     <!-- SHARE BAR -->
@@ -757,8 +782,8 @@
         { title: 'The Breeze', weight: 3 },
         { title: 'Mustang Sally', weight: 1 },
         { title: 'Honky Tonk Woman', weight: 2 },
-        { title: "Ain't No Sunshine", weight: 2 },
-        { title: 'Low Rider', weight: 2 },
+        { title: "Ain't No Sunshine", weight: 3 },
+        { title: 'Low Rider', weight: 3 },
         { title: 'Love Her with a Feeling', weight: 3 },
         { title: 'Baby Wrote Me a Letter', weight: 1 },
         { title: 'Statesboro Blues', weight: 3 },
@@ -830,9 +855,8 @@
         { title: 'Dock of the Bay', weight: 1 },
         { title: 'Gimme One Reason', weight: 1 },
         { title: 'Gimme Shelter', weight: 2 },
-        { title: 'Before You Accuse Me', weight: 2 },
-        { title: 'Random Alan Song', weight: 2 },
-        { title: 'Random Duane Song', weight: 2 },
+        { title: 'Before You Accuse Me', weight: 1 },
+        { title: 'Random Alan Song', weight: 1 },
         { title: 'The Wanderer', weight: 1 },
         { title: 'Hey Joe', weight: 1 },
         { title: "Can't You See", weight: 1 },

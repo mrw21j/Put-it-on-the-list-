@@ -1,4 +1,4 @@
-{ title: 'The Breeze', weight: 3 },
+        { title: 'The Breeze', weight: 3 },
         { title: 'Mustang Sally', weight: 1 },
         { title: 'Crossroads', weight: 2 },
         { title: 'Honky Tonk Woman', weight: 2 },
